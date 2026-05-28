@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buzón Digital</title>
+  <style>
+    :root {
+      --color-background: #0f1015;
+      --color-background-primary: #14151d;
+      --color-background-secondary: #1c1f2a;
+      --color-border-secondary: #2b2f3d;
+      --color-border-tertiary: #2d3346;
+      --color-text-primary: #e8ecf8;
+      --color-text-secondary: #9ca3b4;
+      --color-text-danger: #f0707d;
+      --color-background-info: #2f3256;
+      --color-text-info: #c8d3ff;
+      --border-radius-md: 16px;
+      --border-radius-lg: 24px;
+      --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--color-text-primary);
+      background: radial-gradient(circle at top, #25284b 0%, #0f1015 60%);
+    }
+    body, button, input, textarea { font: inherit; }
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px 18px 40px;
+    }
+    .card {
+      background: var(--color-background-primary);
+      border: 1px solid var(--color-border-tertiary);
+      border-radius: var(--border-radius-lg);
+      padding: 20px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    .hero { text-align: center; margin-bottom: 28px; }
+    .hero emoji { font-size: 52px; }
+    .grid-2 { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .feature-card { display: flex; gap: 12px; padding: 16px; align-items: flex-start; border-radius: var(--border-radius-md); background: #12141e; border: 1px solid var(--color-border-secondary); }
+    .feature-card span { font-size: 24px; line-height: 1; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; padding: 14px 16px; border-radius: var(--border-radius-md); border: 1px solid transparent; cursor: pointer; transition: transform .15s ease, border-color .15s ease; }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--color-background-info); color: var(--color-text-info); border-color: rgba(108, 114, 255, 0.4); }
+    .btn-secondary { background: var(--color-background-secondary); color: var(--color-text-primary); border-color: var(--color-border-secondary); }
+    .category-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .category-button { width: 100%; text-align: left; cursor: pointer; background: var(--color-background-primary); border: 1px solid var(--color-border-tertiary); padding: 14px; border-radius: var(--border-radius-md); transition: transform .15s ease, border-color .15s ease, background .15s ease; }
+    .category-button:hover { transform: translateY(-1px); }
+    .category-button.selected { border-width: 2px; }
+    .textarea, .input { width: 100%; background: #11131d; border: 1px solid var(--color-border-secondary); color: var(--color-text-primary); border-radius: var(--border-radius-md); padding: 12px; }
+    .textarea { min-height: 120px; resize: vertical; }
+    .footer-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .result-card { margin-top: 16px; padding: 16px; border-radius: var(--border-radius-md); border: 1px solid var(--color-border-secondary); }
+    .hidden { display: none; }
+    .status-pill { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 999px; font-size: 14px; margin-top: 10px; }
+    .label { font-weight: 700; }
+    .text-muted { color: var(--color-text-secondary); }
+    .link { color: #8ca1ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="homeView" class="card">
+      <div class="hero">
+        <img src="public/imagenes/logo-1.svg" alt="Logo" style="width: 75px; height: auto;">
+        <h1 style="font-size: 28px; margin-bottom: 10px;">Buzón Digital Participativo</h1>
+        <p class="text-muted">Tu voz importa. Envía reportes de forma anónima y segura.</p>
+      </div>
+      <div class="grid-2" id="homeFeatures"></div>
+      <div style="margin-top: 22px; display: grid; gap: 12px;">
+        <button class="btn btn-primary" id="openSubmitBtn">Enviar nuevo reporte</button>
+        <button class="btn btn-secondary" id="openTrackBtn">Rastrear mi folio</button>
+      </div>
+    </div>
+
+    <div id="submitView" class="card hidden">
+      <div style="display:flex; align-items:center; gap: 10px; margin-bottom: 18px;">
+        <button class="btn btn-secondary" style="width:auto; padding:8px 12px;" id="backToHome1">← Volver</button>
+        <h2 style="margin:0; font-size:20px;">Nuevo reporte</h2>
+        <span class="status-pill" style="margin-left:auto; background:#1b1d2b; border:1px solid var(--color-border-secondary);">🔒 Anónimo</span>
+      </div>
+      <p class="text-muted" style="margin-bottom:10px;">Selecciona el tipo de reporte</p>
+      <div class="category-grid" id="categoryButtons"></div>
+      <div style="margin-top: 20px;">
+        <p class="text-muted" style="margin-bottom: 8px;">Describe tu reporte</p>
+        <textarea id="messageInput" class="textarea" placeholder="Describe con detalle la situación, lugar y cualquier contexto relevante..."></textarea>
+        <div id="charCount" class="text-muted" style="margin-top: 6px; font-size: 13px;">0 caracteres</div>
+      </div>
+      <div style="margin-top: 20px;" class="result-card">
+        <p style="margin:0 0 10px;">Adjuntar evidencia fotográfica (opcional)</p>
+        <input type="file" id="photoInput" class="input" accept="image/*" />
+        <div id="photoPreview" class="hidden" style="margin-top: 12px;"></div>
+      </div>
+      <div class="footer-row">
+        <button class="btn btn-primary" id="submitReportBtn">Enviar reporte</button>
+        <button class="btn btn-secondary" id="cancelSubmitBtn">Cancelar</button>
+      </div>
+    </div>
+
+    <div id="trackView" class="card hidden">
+      <div style="display:flex; align-items:center; gap: 10px; margin-bottom: 18px;">
+        <button class="btn btn-secondary" style="width:auto; padding:8px 12px;" id="backToHome2">← Volver</button>
+        <h2 style="margin:0; font-size:20px;">Rastrear folio</h2>
+      </div>
+      <p class="text-muted" style="margin-bottom: 10px;">Ingresa el folio de tu reporte</p>
+      <input id="folioInput" class="input" placeholder="BD-2024-001" />
+      <div class="footer-row" style="margin-top: 18px;">
+        <button class="btn btn-primary" id="trackBtn">Buscar</button>
+        <button class="btn btn-secondary" id="cancelTrackBtn">Cancelar</button>
+      </div>
+      <div id="trackResult" class="result-card hidden"></div>
+      <div id="trackError" class="result-card hidden" style="border-color: #f0707d; color: #f0707d; background: rgba(240, 112, 125, 0.08);">No se encontró ningún folio con ese código.</div>
+    </div>
+
+    <div id="submittedView" class="card hidden">
+      <div style="display:flex; align-items:center; gap: 10px; margin-bottom: 18px;">
+        <button class="btn btn-secondary" style="width:auto; padding:8px 12px;" id="backToHome3">← Volver</button>
+        <h2 style="margin:0; font-size:20px;">Reporte enviado</h2>
+      </div>
+      <p>Tu reporte fue enviado correctamente.</p>
+      <div class="result-card" style="margin-top: 18px;">
+        <p style="margin:0 0 8px;"><span class="label">Folio:</span> <span id="generatedFolio"></span></p>
+        <p class="text-muted">Guarda este folio para rastrear tu reporte.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES = [
+      { id: 'queja', label: 'Queja', icon: 'public/imagenes/queja-icono.svg', color: '#D85A30', bg: '#FAECE7' },
+      { id: 'sugerencia', label: 'Sugerencia', icon: 'imagenes/sugerencia-icono.png', color: '#185FA5', bg: '#E6F1FB' },
+      { id: 'reconocimiento', label: 'Reconocimiento', icon: 'imagenes/reconocimiento-icono.png', color: '#3B6D11', bg: '#EAF3DE' },
+      { id: 'opinion', label: 'Opinión', icon: 'imagenes/opinion-icono.png', color: '#534AB7', bg: '#EEEDFE' },
+    ];
+    const MOCK_FOLIOS = {
+      'BD-2024-001': { status: 'proceso', category: 'queja', date: '15 May 2025', message: 'Reporte sobre infraestructura del laboratorio de cómputo.' },
+      'BD-2024-002': { status: 'resuelto', category: 'sugerencia', date: '10 May 2025', message: 'Sugerencia sobre horarios de biblioteca.' },
+      'BD-2024-003': { status: 'leido', category: 'opinion', date: '20 May 2025', message: 'Opinión sobre el sistema de evaluaciones.' },
+    };
+
+    const homeView = document.getElementById('homeView');
+    const submitView = document.getElementById('submitView');
+    const trackView = document.getElementById('trackView');
+    const submittedView = document.getElementById('submittedView');
+    const categoryButtons = document.getElementById('categoryButtons');
+    const homeFeatures = document.getElementById('homeFeatures');
+    const messageInput = document.getElementById('messageInput');
+    const charCount = document.getElementById('charCount');
+    const photoInput = document.getElementById('photoInput');
+    const photoPreview = document.getElementById('photoPreview');
+    const submitReportBtn = document.getElementById('submitReportBtn');
+    const cancelSubmitBtn = document.getElementById('cancelSubmitBtn');
+    const backToHome1 = document.getElementById('backToHome1');
+    const backToHome2 = document.getElementById('backToHome2');
+    const backToHome3 = document.getElementById('backToHome3');
+    const openSubmitBtn = document.getElementById('openSubmitBtn');
+    const openTrackBtn = document.getElementById('openTrackBtn');
+    const trackBtn = document.getElementById('trackBtn');
+    const cancelTrackBtn = document.getElementById('cancelTrackBtn');
+    const folioInput = document.getElementById('folioInput');
+    const trackResult = document.getElementById('trackResult');
+    const trackError = document.getElementById('trackError');
+    const generatedFolio = document.getElementById('generatedFolio');
+
+    let selectedCategory = null;
+    let currentPhoto = null;
+    let currentFolio = '';
+
+    const features = [
+      { icon: '?', label: 'Anónimo', desc: 'Tu identidad está protegida' },
+      { icon: '?', label: 'Categorizado', desc: 'Directo al área correcta' },
+      { icon: '?', label: 'Accesible', desc: 'Desde cualquier dispositivo' },
+      { icon: '?', label: 'Rastreable', desc: 'Sigue tu reporte con un folio' },
+    ];
+
+    features.forEach(feature => {
+      const card = document.createElement('div');
+      card.className = 'feature-card';
+      card.innerHTML = `<span>${feature.icon}</span><div><p class="label">${feature.label}</p><p class="text-muted" style="margin-top:4px; font-size:13px;">${feature.desc}</p></div>`;
+      homeFeatures.appendChild(card);
+    });
+
+    function showView(view) {
+      homeView.classList.add('hidden');
+      submitView.classList.add('hidden');
+      trackView.classList.add('hidden');
+      submittedView.classList.add('hidden');
+      view.classList.remove('hidden');
+    }
+
+    function generateFolio() {
+      const num = Math.floor(Math.random() * 900) + 100;
+      return `BD-2025-${num}`;
+    }
+
+    function updateSelectedCategory() {
+      document.querySelectorAll('.category-button').forEach(button => {
+        button.classList.toggle('selected', button.dataset.id === selectedCategory);
+        if (button.classList.contains('selected')) {
+          button.style.borderColor = button.dataset.color;
+          button.style.background = button.dataset.bg;
+        } else {
+          button.style.borderColor = 'var(--color-border-tertiary)';
+          button.style.background = 'var(--color-background-primary)';
+        }
+      });
+    }
+
+    function resetForm() {
+      selectedCategory = null;
+      messageInput.value = '';
+      charCount.textContent = '0 caracteres';
+      photoInput.value = '';
+      photoPreview.innerHTML = '';
+      photoPreview.classList.add('hidden');
+      updateSelectedCategory();
+    }
+
+    function getCategoryIconHtml(icon) {
+      if (typeof icon === 'string' && (icon.includes('/') || icon.includes('\\') || icon.includes('.png') || icon.includes('.jpg') || icon.includes('.svg'))) {
+        return `<img src="${icon}" alt="${icon}" style="width:24px; height:24px; object-fit:contain;">`;
+      }
+      return icon;
+    }
+
+    CATEGORIES.forEach(category => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'category-button';
+      button.dataset.id = category.id;
+      button.dataset.color = category.color;
+      button.dataset.bg = category.bg;
+      const iconHtml = getCategoryIconHtml(category.icon);
+      button.innerHTML = `
+        <div style="font-size:18px; margin-bottom:6px;">
+          ${iconHtml}
+        </div>
+        <div><p class="label" style="margin-bottom:4px;">${category.label}</p><p class="text-muted" style="font-size:13px;">${category.desc}</p></div>`;
+      button.addEventListener('click', () => {
+        selectedCategory = category.id;
+        updateSelectedCategory();
+      });
+      categoryButtons.appendChild(button);
+    });
+
+    messageInput.addEventListener('input', () => {
+      charCount.textContent = `${messageInput.value.length} caracteres`;
+      if (messageInput.value.length < 10) {
+        charCount.textContent += ' (mínimo 10)';
+      }
+    });
+
+    photoInput.addEventListener('change', () => {
+      const file = photoInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        currentPhoto = reader.result;
+        photoPreview.innerHTML = `<img src="${currentPhoto}" alt="preview" style="width:100%; border-radius:16px; border:1px solid var(--color-border-secondary);" />`;
+        photoPreview.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    openSubmitBtn.addEventListener('click', () => {
+      showView(submitView);
+      resetForm();
+    });
+
+    openTrackBtn.addEventListener('click', () => {
+      showView(trackView);
+      folioInput.value = '';
+      trackResult.classList.add('hidden');
+      trackError.classList.add('hidden');
+    });
+
+    backToHome1.addEventListener('click', () => showView(homeView));
+    backToHome2.addEventListener('click', () => showView(homeView));
+    backToHome3.addEventListener('click', () => showView(homeView));
+    cancelSubmitBtn.addEventListener('click', () => showView(homeView));
+    cancelTrackBtn.addEventListener('click', () => showView(homeView));
+
+    submitReportBtn.addEventListener('click', () => {
+      if (!selectedCategory || messageInput.value.trim().length < 10) {
+        alert('Selecciona una categoría y escribe al menos 10 caracteres.');
+        return;
+      }
+      currentFolio = generateFolio();
+      generatedFolio.textContent = currentFolio;
+      showView(submittedView);
+    });
+
+    trackBtn.addEventListener('click', () => {
+      const code = folioInput.value.trim().toUpperCase();
+      const result = MOCK_FOLIOS[code];
+      if (result) {
+        trackError.classList.add('hidden');
+        trackResult.classList.remove('hidden');
+        trackResult.innerHTML = `
+          <p class="label">Folio:</p>
+          <p style="margin: 8px 0 4px;">${code}</p>
+          <p class="label">Estado:</p>
+          <p style="margin: 8px 0 4px;">${result.status}</p>
+          <p class="label">Categoría:</p>
+          <p style="margin: 8px 0 4px;">${result.category}</p>
+          <p class="label">Mensaje:</p>
+          <p style="margin: 8px 0 4px;">${result.message}</p>
+          <p class="label">Fecha:</p>
+          <p style="margin: 8px 0 0;">${result.date}</p>
+        `;
+      } else {
+        trackResult.classList.add('hidden');
+        trackError.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
