@@ -1,4 +1,4 @@
-# Proyecto-1
+# Proyecto-POSTTEE
 Nuestro proyecto sobre la materia de PROYECTO INTEGRADOR, donde realizaremos una página web la cual hemos llamado POSTTEE, que su función o problema a resolver es ser una extension para que los alumnos de la Universidad Tecnológica Gral.Mariano Escobedo, puedan subir sus quejas, opiniones, sugerencias, etc. En pocas palabras, un feedback multicanal.
 
 /////////PROBLEMA A RESOLVER////////
